@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - directory: .
+            artifact: auth-core-0.2.0
+          - directory: rust-totp
+            artifact: auth-totp-0.1.0
+          - directory: rust-crypto
+            artifact: auth-crypto-0.1.0
+          - directory: rust-password-argon2
+            artifact: auth-password-argon2-0.1.0
+          - directory: rust-jwt
+            artifact: auth-jwt-0.1.0
+          - directory: rust-oauth
+            artifact: auth-oauth-0.1.1
+          - directory: rust-webauthn
+            artifact: auth-webauthn-0.1.1
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.directory }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.94.0
+          components: clippy,rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo check --all-targets --locked
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --all-targets --locked
+      - run: cargo package --locked
+      - run: cargo test --manifest-path target/package/${{ matrix.package.artifact }}/Cargo.toml --all-targets --locked
