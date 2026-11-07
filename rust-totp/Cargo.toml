@@ -17,7 +17,7 @@ exclude = ["target/"]
 path = "src/lib.rs"
 
 [dependencies]
-data-encoding = "2.9"
+data-encoding = "2.11"
 hmac = "0.12"
 percent-encoding = "2.3"
 sha1 = "0.10"
